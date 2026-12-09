@@ -420,6 +420,11 @@ const I18N=(()=>{
   try{const s=localStorage.getItem(LK);lang=s==="en"||s==="es"?s:((navigator.language||"es").toLowerCase().startsWith("es")?"es":"en");}
   catch(e){lang=(navigator.language||"es").toLowerCase().startsWith("es")?"es":"en";}
   const D=new Map(Object.entries({
+"No se pudo guardar en InfraScope": "Couldn't save to InfraScope",
+"No se pudo leer el almacén de InfraScope": "Couldn't read the InfraScope store",
+"Los datos de InfraScope no son válidos: no se guardará nada hasta revisarlos": "The InfraScope data isn't valid: nothing will be saved until it's checked",
+"9 de diciembre de 2026": "December 9, 2026",
+"Lista para InfraScope, la versión de escritorio: dentro de ella los datos se guardan en un archivo de tu equipo. En la web todo sigue igual.": "Ready for InfraScope, the desktop version: inside it your data is saved to a file on your computer. On the web nothing changes.",
 "RackScope — documentación de cableado de racks": "RackScope — rack cabling documentation",
 "documentación de cableado ·": "cabling documentation ·",
 "Ver novedades": "What's new",
@@ -1208,11 +1213,12 @@ function defaultPos(e){const n=e.ports,c=Math.min(n,Math.ceil(Math.sqrt(n)*1.4))
   for(let i=0;i<n;i++){const cx=i%c,cy=Math.floor(i/c);
     r.push({x:8+(c===1?0:cx*(84/(c-1||1))),y:rw===1?50:18+cy*(64/(rw-1))});}
   return r;}
-let lsOK=true,fileHandle=null,fileName="",wTimer=null,lastSave=0;
+let pyLoaded=false,lsOK=true,fileHandle=null,fileName="",wTimer=null,lastSave=0;
 function save(){
   // S es siempre el mismo objeto que room().state, no hay que volcarlo (hacerlo pisaba salas ajenas)
   DB.theme=S.theme;DB.cableMode=S.cableMode;
   const full=JSON.stringify(DB);
+  if(pyLoaded)pywebview.api.save("rack",full).catch(()=>toast("No se pudo guardar en InfraScope"));
   try{localStorage.setItem(KEY,full);lsOK=true;lastSave=Date.now();}
   catch(e){lsOK=false;}
   histTrack(full);
@@ -3359,8 +3365,10 @@ addEventListener("beforeunload",ev=>{
 });
 
 /* ---------- versión y novedades ---------- */
-const VERSION="2.6";
+const VERSION="2.7";
 const NEWS=[
+ {v:"2.7",d:"9 de diciembre de 2026",items:[
+   "Lista para InfraScope, la versión de escritorio: dentro de ella los datos se guardan en un archivo de tu equipo. En la web todo sigue igual."]},
  {v:"2.6",d:"27 de noviembre de 2026",items:[
    "Switches solo SFP: un equipo puede tener 0 bocas normales y hasta 96 SFP (antes, como mucho 16 SFP y al menos una boca normal)."]},
  {v:"2.5",d:"27 de noviembre de 2026",items:[
@@ -3438,6 +3446,18 @@ try{localStorage.setItem(KEY+".test","1");localStorage.removeItem(KEY+".test");}
 updateSaveUI();
 if(SRV){$("#linkFile").style.display="none";srvStart();}else restoreHandle();
 checkNews(hadData);
+
+// InfraScope (versión de escritorio): si existe window.pywebview, los datos se leen y guardan en su almacén local. En la web no hace nada.
+// Hasta haber leído el almacén no se guarda en él (no pisar con los datos de ejemplo); si lo leído no es válido, tampoco.
+function pyStart(){
+  pywebview.api.load("rack").then(raw=>{
+    let d=null;
+    if(raw){try{d=prepDB(JSON.parse(raw));}catch(e){}if(!d){toast("Los datos de InfraScope no son válidos: no se guardará nada hasta revisarlos");return;}}
+    if(d){setDB(d);quiet=true;try{useRoom(DB.current);setTheme(DB.theme);setCableMode(DB.cableMode);}finally{quiet=false;}histReset();}
+    pyLoaded=true;if(!d)save();
+  }).catch(()=>toast("No se pudo leer el almacén de InfraScope"));
+}
+if(window.pywebview&&window.pywebview.api&&window.pywebview.api.load)pyStart();else addEventListener("pywebviewready",pyStart);
 </script>
 </body>
 </html>

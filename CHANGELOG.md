@@ -2,6 +2,10 @@
 
 # Novedades de RackScope
 
+## v2.7 — 9 de diciembre de 2026
+
+- Lista para InfraScope, la versión de escritorio: dentro de ella los datos se guardan en un archivo de tu equipo. En la web todo sigue igual.
+
 ## v2.6 — 27 de noviembre de 2026
 
 - **Switches solo SFP** ([#14](https://github.com/marcosblg/rackscope/issues/14)): un equipo puede tener 0 bocas normales y hasta 96 SFP; antes había un máximo de 16 SFP y al menos una boca normal. Pon *0* en *Número de bocas* y las SFP que tenga. Compatibilidad: una versión anterior abre ese equipo con 16 SFP y el resto como bocas normales.
@@ -81,6 +85,10 @@ Primera versión pública.
 ---
 
 # What's new in RackScope
+
+## v2.7 — December 9, 2026
+
+- Ready for InfraScope, the desktop version: inside it your data is saved to a file on your computer. On the web nothing changes.
 
 ## v2.6 — November 27, 2026
 
